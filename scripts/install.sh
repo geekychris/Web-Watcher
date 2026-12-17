@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Builds WebWatcher.app (release) into ~/Applications and starts it. The app
+# Builds WebWatcher.app (release) into /Applications/myapps (where Chris's own Mac apps live)
+# and starts it. The app
 # registers itself to start at login once, from this stable path.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP="$HOME/Applications/WebWatcher.app"
+APP="/Applications/myapps/WebWatcher.app"
+OLD="$HOME/Applications/WebWatcher.app"
 VERSION="$(git describe --tags --always 2>/dev/null || echo dev)"
 
 echo "[1/4] swift build -c release"
@@ -14,7 +16,7 @@ BIN="$(swift build -c release --show-bin-path)/WebWatcher"
 echo "[2/4] bundle $APP"
 # Quit a running copy, then replace the bundle rather than overwrite it in place.
 pkill -x WebWatcher 2>/dev/null || true
-rm -rf "$APP"
+rm -rf "$APP" "$OLD"   # an old ~/Applications copy would be a second login item target
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/WebWatcher"
 cat > "$APP/Contents/Info.plist" <<PLIST
